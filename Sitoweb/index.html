@@ -1485,7 +1485,7 @@ window.FX = {
         <span>© 2026 HUA CIAI MUAY THAI · <span id="footer-asd">ASD BODY CLUB KOMBAT</span> — Sinnai (CA)</span>
       </div>
       <div class="kicker">Disciplina · Passione · Tradizione</div>
-      <a href="#trasparenza" class="footer-tr">Trasparenza</a>
+      <a href="documenti/trasparenza-contributi-pubblici-2025.pdf" class="footer-tr" target="_blank" rel="noopener" data-trasparenza-ultimo>Trasparenza</a>
       <div class="cc-links" hidden>
         <button type="button" data-cc-apri>Preferenze cookie</button>
         <button type="button" data-cc-info>Informativa cookie</button>
@@ -2947,6 +2947,10 @@ const PRIVACY = {
     }
     if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
   }
+
+  /* ── Trasparenza: il link del footer apre sempre il prospetto più recente (il primo dell'elenco) ── */
+  var trUltimo = document.querySelector('#trasparenza .trasp-pdf'), trLink = document.querySelector('[data-trasparenza-ultimo]');
+  if (trUltimo && trLink) trLink.href = trUltimo.getAttribute('href');
 
   /* ── Collegamenti: footer e pulsante della mappa ── */
   var links = document.querySelector('.cc-links');
