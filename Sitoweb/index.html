@@ -889,6 +889,21 @@ window.FX = {
   .mappa-ph a.ext { font-size: .64rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line-2); padding: .5rem 0 .15rem; }
   .mappa.caricata .mappa-ph { display: none; }
 
+  /* Trasparenza: contributi pubblici, in fondo al footer */
+  .trasp { padding: 2.5rem 0 3rem; border-top: 1px solid var(--line); }
+  .trasp-titolo { font-size: 1.15rem; font-weight: 600; color: var(--white); }
+  .trasp-intro { margin-top: .6rem; max-width: 52rem; font-size: .85rem; line-height: 1.6; color: var(--muted); }
+  .trasp-anni { margin-top: 1.5rem; border-top: 1px solid var(--line); list-style: none; padding: 0; }
+  .trasp-anni li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1.5rem;
+    padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .trasp-anno { font-size: .85rem; font-weight: 600; color: var(--white); }
+  .trasp-pdf { font-size: .66rem; font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--accent); border-bottom: 1px solid currentColor; padding-bottom: .2rem; }
+  .trasp-pdf:hover { color: var(--accent-2); }
+  .footer-tr { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px;
+    text-decoration-color: var(--line-2); padding: .5rem 0; }
+  .footer-tr:hover { color: var(--white); text-decoration-color: var(--white); }
+
   /* Link nel footer */
   .cc-links { display: flex; gap: 1.25rem; }
   .cc-links button, .cc-link {
@@ -1445,12 +1460,32 @@ window.FX = {
       </div>
     </div>
 
+    <!-- ═══════════ TRASPARENZA — contributi pubblici (L. 124/2017, art. 1, commi 125–129) ═══════════
+         Ogni anno, entro il 30 giugno, si aggiunge una riga <li> come quella del 2025
+         (in cima, prima degli anni precedenti) e il PDF firmato nella cartella documenti/. -->
+    <div id="trasparenza" class="trasp">
+      <div class="kicker mb-3">Trasparenza</div>
+      <h3 class="trasp-titolo">Contributi pubblici ricevuti</h3>
+      <p class="trasp-intro">
+        Ai sensi dell'art. 1, commi 125–129, della Legge 4 agosto 2017, n. 124, l'A.S.D. Body Club Kombat
+        (C.F. 03070660927) pubblica le sovvenzioni, i contributi e gli aiuti ricevuti da pubbliche amministrazioni,
+        effettivamente incassati nell'anno (criterio di cassa).
+      </p>
+      <ul class="trasp-anni">
+        <li>
+          <span class="trasp-anno">Anno 2025</span>
+          <a class="trasp-pdf" href="documenti/trasparenza-contributi-pubblici-2025.pdf" target="_blank" rel="noopener">Prospetto dei contributi incassati (PDF)</a>
+        </li>
+      </ul>
+    </div>
+
     <div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs" style="border-top: 1px solid var(--line); color: var(--muted);">
       <div class="flex items-center gap-3">
         <img src="logo.png" style="height:32px; width:auto;" alt="Logo">
         <span>© 2026 HUA CIAI MUAY THAI · <span id="footer-asd">ASD BODY CLUB KOMBAT</span> — Sinnai (CA)</span>
       </div>
       <div class="kicker">Disciplina · Passione · Tradizione</div>
+      <a href="#trasparenza" class="footer-tr">Trasparenza</a>
       <div class="cc-links" hidden>
         <button type="button" data-cc-apri>Preferenze cookie</button>
         <button type="button" data-cc-info>Informativa cookie</button>
