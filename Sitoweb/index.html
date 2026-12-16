@@ -1232,6 +1232,13 @@ window.FX = {
   .nv-dlg::backdrop { background: rgba(24,19,15,.92); }
   .nv-dlg img { display: block; max-width: 100%; max-height: 88vh; width: auto; height: auto; border-radius: 12px; }
   .nv-dlg .nv-dlg-x { position: fixed; top: 1rem; right: 1rem; color: #fff; border-color: rgba(255,255,255,.35); }
+  .nv-dlg .nv-dlg-nav { position: fixed; top: 50%; transform: translateY(-50%); color: #fff; border-color: rgba(255,255,255,.35); background: rgba(0,0,0,.25); }
+  .nv-dlg .nv-dlg-prev { left: 1rem; }
+  .nv-dlg .nv-dlg-next { right: 1rem; }
+  .nv-dlg-num { position: fixed; left: 0; right: 0; bottom: 1rem; text-align: center; color: rgba(255,255,255,.8);
+    font-size: .72rem; letter-spacing: .2em; font-variant-numeric: tabular-nums; pointer-events: none; }
+  @media (max-width: 639.98px) { .nv-dlg-num { bottom: 1.6rem; } }
+  @media (max-width: 639.98px) { .nv-dlg .nv-dlg-nav { top: auto; bottom: .6rem; transform: none; } }
   @media (max-width: 639.98px) {
     #novita { padding-top: 3rem; padding-bottom: 3rem; }
   }
@@ -1322,7 +1329,14 @@ window.FX = {
   <button type="button" class="lb-btn nv-dlg-x" aria-label="Chiudi">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.6"/></svg>
   </button>
+  <button type="button" class="lb-btn nv-dlg-nav nv-dlg-prev" aria-label="Immagine precedente" hidden>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="1.6"/></svg>
+  </button>
   <img alt="">
+  <button type="button" class="lb-btn nv-dlg-nav nv-dlg-next" aria-label="Immagine successiva" hidden>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="1.6"/></svg>
+  </button>
+  <div class="nv-dlg-num" hidden></div>
 </dialog>
 
 <!-- ═══════════ STORIA ═══════════ -->
@@ -1630,6 +1644,7 @@ window.FX = {
    scade     → solo avvisi: dal giorno dopo l'avviso sparisce (facoltativo)
    testo     → due righe di dettaglio (facoltativo)
    immagine  → locandina, es. 'foto/novita/trofeo-2027.jpg' (facoltativa)
+   galleria  → più immagini (es. un carosello): cliccando la locandina si sfogliano con le frecce (facoltativo)
    luogo     → indirizzo: si vede sotto il titolo e apre Google Maps (facoltativo)
    whatsapp  → messaggio già pronto: aggiunge il pulsante che apre WhatsApp (facoltativo)
    pulsante  → testo del pulsante WhatsApp (facoltativo, di base "Prenota su WhatsApp")
@@ -1642,6 +1657,11 @@ window.FX = {
    ════════════════════════════════════════════════════════════════ */
 const BACHECA = [
   { tipo: 'evento', titolo: 'BMT Fight 2 — Bellettato vs Mucelli, Muay Thai PRO 74 kg', data: '2026-10-24', immagine: 'foto/novita/bmt-fight-2-match.jpg' },
+  { tipo: 'evento', titolo: 'Next Gen Challenges on Tatami — Sinnai Muay Thai Light', data: '2026-11-15',
+    testo: 'Sette scuole di Muay Thai da tutta la Sardegna per una giornata di incontri tecnici light: bambini, giovani e adulti insieme.',
+    luogo: 'Palazzetto Sant\'Elena, Sinnai (CA)',
+    immagine: 'foto/novita/next-gen-2026/01.jpg',
+    galleria: ['foto/novita/next-gen-2026/01.jpg', 'foto/novita/next-gen-2026/02.jpg', 'foto/novita/next-gen-2026/03.jpg', 'foto/novita/next-gen-2026/04.jpg', 'foto/novita/next-gen-2026/05.jpg', 'foto/novita/next-gen-2026/06.jpg', 'foto/novita/next-gen-2026/07.jpg', 'foto/novita/next-gen-2026/08.jpg', 'foto/novita/next-gen-2026/09.jpg', 'foto/novita/next-gen-2026/10.jpg'] },
   { tipo: 'evento', titolo: 'Elite Boxing — Trisciuzzi vs Isola', data: '2026-12-05',
     testo: 'Muay Thai PRO, 55 kg, 3 riprese da 3 minuti.',
     luogo: 'Palazzetto dello Sport “Roberto Melis”, Via Giliacquas 39, Elmas (CA)',
@@ -1681,12 +1701,39 @@ const BACHECA = [
     b.setAttribute('aria-label', 'Ingrandisci la locandina: ' + (n.titolo || ''));
     const img = mk('img'); img.src = n.immagine; img.alt = n.titolo || 'Locandina'; img.loading = 'lazy';
     b.appendChild(img);
-    b.addEventListener('click', () => {
-      const big = dlg.querySelector('img'); big.src = n.immagine; big.alt = img.alt;
-      if (dlg.showModal) dlg.showModal(); else window.open(n.immagine, '_blank', 'noopener');
-    });
+    b.addEventListener('click', () => apriGalleria(n.galleria && n.galleria.length ? n.galleria : [n.immagine], img.alt));
     return b;
   }
+  // riquadro ingrandito: una locandina sola, oppure più immagini da sfogliare
+  let lista = [], pos = 0, alt = '';
+  const big = dlg.querySelector('img'), prev = dlg.querySelector('.nv-dlg-prev'), next = dlg.querySelector('.nv-dlg-next'), num = dlg.querySelector('.nv-dlg-num');
+  function mostra(i) {
+    pos = (i + lista.length) % lista.length;
+    big.src = lista[pos]; big.alt = alt + (lista.length > 1 ? ' (' + (pos + 1) + ' di ' + lista.length + ')' : '');
+    num.textContent = (pos + 1) + ' / ' + lista.length;
+  }
+  function apriGalleria(imgs, testo) {
+    lista = imgs; alt = testo;
+    const tante = lista.length > 1;
+    prev.hidden = next.hidden = num.hidden = !tante;
+    mostra(0);
+    if (dlg.showModal) dlg.showModal(); else window.open(lista[0], '_blank', 'noopener');
+    if (tante) lista.slice(1).forEach(u => { const im = new Image(); im.src = u; });   // carica in anticipo le altre
+  }
+  prev.addEventListener('click', () => mostra(pos - 1));
+  next.addEventListener('click', () => mostra(pos + 1));
+  dlg.addEventListener('keydown', e => {
+    if (lista.length < 2) return;
+    if (e.key === 'ArrowLeft') mostra(pos - 1);
+    if (e.key === 'ArrowRight') mostra(pos + 1);
+  });
+  let x0 = null;   // scorrimento con il dito su telefono
+  big.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  big.addEventListener('touchend', e => {
+    if (x0 === null || lista.length < 2) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) mostra(pos + (dx < 0 ? 1 : -1));
+  });
   function luogoLink(n) {
     const l = mk('a', 'nv-luogo', n.luogo);
     l.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(n.luogo);
